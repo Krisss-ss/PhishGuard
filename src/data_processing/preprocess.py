@@ -2,139 +2,95 @@
 import pandas as pd
 import os
 
-# ==========================================
-# 1. CREATE PROCESSED DATA FOLDER
-# ==========================================
-
+# Create output directory
 os.makedirs("data/processed", exist_ok=True)
 
-
-# ==========================================
-# 2. LOAD RAW DATASETS
-# ==========================================
-
+# Load original datasets
 uci = pd.read_csv("data/raw/uci_phishing.csv")
 phiusiil = pd.read_csv("data/raw/phiusiil.csv")
 
-print("========== ORIGINAL DATASET INFORMATION ==========")
+print("=" * 55)
+print("PHISHGUARD DATA PREPROCESSING")
+print("=" * 55)
 
-print("UCI Shape:", uci.shape)
-print("PhiUSIIL Shape:", phiusiil.shape)
+# --------------------------------------------------
+# 1. UCI DATASET
+# --------------------------------------------------
 
+print("\n========== UCI DATASET ==========")
+print("Original shape:", uci.shape)
 
-# ==========================================
-# 3. REMOVE DUPLICATE RECORDS
-# ==========================================
+# Remove rows only if target is missing
+uci = uci.dropna(subset=["Result"]).copy()
 
-print("\n========== REMOVING DUPLICATES ==========")
+# Standardize labels:
+# Original -1 = Phishing, 1 = Legitimate
+# New      1  = Phishing, 0 = Legitimate
+uci["Result"] = uci["Result"].map({
+    -1: 1,
+     1: 0
+})
 
-print("UCI duplicates:", uci.duplicated().sum())
-print("PhiUSIIL duplicates:", phiusiil.duplicated().sum())
+if uci["Result"].isnull().any():
+    raise ValueError("Unexpected target values in UCI dataset.")
 
-uci = uci.drop_duplicates().copy()
-phiusiil = phiusiil.drop_duplicates().copy()
+print("Rows retained:", len(uci))
+print("\nUCI class distribution:")
+print(uci["Result"].value_counts().rename({
+    0: "Legitimate",
+    1: "Phishing"
+}))
 
-print("UCI shape after removing duplicates:", uci.shape)
-print("PhiUSIIL shape after removing duplicates:", phiusiil.shape)
+# --------------------------------------------------
+# 2. PHIUSIIL DATASET
+# --------------------------------------------------
 
+print("\n========== PHIUSIIL DATASET ==========")
+print("Original shape:", phiusiil.shape)
 
-# ==========================================
-# 4. HANDLE MISSING VALUES
-# ==========================================
+phiusiil = phiusiil.dropna(subset=["label"]).copy()
+
+# Original 0 = Phishing, 1 = Legitimate
+# New      1 = Phishing, 0 = Legitimate
+phiusiil["label"] = phiusiil["label"].map({
+    0: 1,
+    1: 0
+})
+
+if phiusiil["label"].isnull().any():
+    raise ValueError("Unexpected target values in PhiUSIIL dataset.")
+
+print("Rows retained:", len(phiusiil))
+print("\nPhiUSIIL class distribution:")
+print(phiusiil["label"].value_counts().rename({
+    0: "Legitimate",
+    1: "Phishing"
+}))
+
+# --------------------------------------------------
+# 3. CHECK MISSING VALUES
+# --------------------------------------------------
 
 print("\n========== MISSING VALUE CHECK ==========")
 
 print("UCI missing values:", uci.isnull().sum().sum())
 print("PhiUSIIL missing values:", phiusiil.isnull().sum().sum())
 
-# Remove rows with missing target labels.
-uci = uci.dropna(subset=["Result"]).copy()
-phiusiil = phiusiil.dropna(subset=["label"]).copy()
+# Feature missing values will be handled later
+# using training-only preprocessing pipelines.
 
-# Do not impute feature values before splitting.
-# If missing features exist, handle them later
-# using a training-only preprocessing pipeline.
+# --------------------------------------------------
+# 4. SAVE PROCESSED DATASETS
+# --------------------------------------------------
 
-
-# ==========================================
-# 5. STANDARDIZE TARGET LABELS
-# ==========================================
-
-print("\n========== STANDARDIZING TARGET LABELS ==========")
-
-# Standard convention:
-# 1 = Phishing
-# 0 = Legitimate
-
-# UCI:
-# -1 = Phishing
-#  1 = Legitimate
-
-uci["Result"] = uci["Result"].map({
-    -1: 1,
-     1: 0
-})
-
-# PhiUSIIL:
-# 0 = Phishing
-# 1 = Legitimate
-
-phiusiil["label"] = phiusiil["label"].map({
-    0: 1,
-    1: 0
-})
-
-# Check for unexpected or unmapped labels.
-if uci["Result"].isnull().any():
-    raise ValueError("Unexpected target values in UCI dataset.")
-
-if phiusiil["label"].isnull().any():
-    raise ValueError("Unexpected target values in PhiUSIIL dataset.")
-
-
-# ==========================================
-# 6. DISPLAY FINAL CLASS DISTRIBUTION
-# ==========================================
-
-print("\n========== UCI CLASS DISTRIBUTION ==========")
-
-print(uci["Result"].value_counts().rename({
-    0: "Legitimate",
-    1: "Phishing"
-}))
-
-print("\n========== PHIUSIIL CLASS DISTRIBUTION ==========")
-
-print(phiusiil["label"].value_counts().rename({
-    0: "Legitimate",
-    1: "Phishing"
-}))
-
-
-# ==========================================
-# 7. SAVE PROCESSED DATASETS
-# ==========================================
-
-uci.to_csv(
-    "data/processed/uci_cleaned.csv",
-    index=False
-)
-
-phiusiil.to_csv(
-    "data/processed/phiusiil_cleaned.csv",
-    index=False
-)
-
-
-# ==========================================
-# 8. FINAL OUTPUT
-# ==========================================
+uci.to_csv("data/processed/uci_cleaned.csv", index=False)
+phiusiil.to_csv("data/processed/phiusiil_cleaned.csv", index=False)
 
 print("\n========== PREPROCESSING COMPLETED ==========")
+print("UCI saved:", uci.shape)
+print("PhiUSIIL saved:", phiusiil.shape)
 
-print("UCI cleaned dataset:", uci.shape)
-print("PhiUSIIL cleaned dataset:", phiusiil.shape)
+print("\nProcessed files:")
+print("1. data/processed/uci_cleaned.csv")
+print("2. data/processed/phiusiil_cleaned.csv")
 
-print("\nFiles saved successfully:")
-print("data/processed/uci_cleaned.csv")
-print("data/processed/phiusiil_cleaned.csv")
