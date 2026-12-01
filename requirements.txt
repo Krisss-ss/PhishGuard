@@ -1,11 +1,12 @@
-pandas
-numpy
-scikit-learn
+pandas==2.3.3
+numpy==2.0.2
+scikit-learn==1.6.1
 matplotlib
 seaborn
-streamlit
-joblib
+streamlit==1.50.0
+joblib==1.5.3
 ucimlrepo
 scipy
 tldextract
 pytest
+plotly==7.1.0
