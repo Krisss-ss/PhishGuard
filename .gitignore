@@ -30,3 +30,6 @@ reports/figures/
 
 # Logs
 *.log
+
+# Local prediction database
+data/*.db

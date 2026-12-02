@@ -10,6 +10,12 @@ import streamlit as st
 # Allow imports from the src/features directory.
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FEATURES_PATH = os.path.join(PROJECT_ROOT, "src", "features")
+STORAGE_PATH = os.path.join(PROJECT_ROOT, "src", "storage")
+sys.path.insert(0, STORAGE_PATH)
+
+from prediction_history import initialize_database, save_prediction
+
+initialize_database()
 MODEL_PATH = os.path.join(
     PROJECT_ROOT,
     "models",
@@ -127,6 +133,15 @@ if analyse_button:
                 legitimate_probability = 1 - phishing_probability
                 # Apply the validation-selected threshold.
                 prediction = int(phishing_probability >= threshold)
+                # Save the successful prediction to SQLite.
+                record_id = save_prediction(
+                   url=entered_url,
+                   prediction=prediction,
+                   phishing_probability=phishing_probability,
+                   legitimate_probability=legitimate_probability,
+                   threshold=threshold
+                   )
+
 
             st.divider()
             st.markdown("### 📊 Analysis Result")
