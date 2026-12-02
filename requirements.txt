@@ -10,3 +10,4 @@ scipy
 tldextract
 pytest
 plotly==7.1.0
+supabase==2.32.0

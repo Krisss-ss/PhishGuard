@@ -33,3 +33,4 @@ reports/figures/
 
 # Local prediction database
 data/*.db
+.streamlit/secrets.toml
